@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dictionary</title>
+</head>
+<style>
+    body {
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background-color: #ae9cff;
+        font-family: sans-serif;
+    }
+    .btn-search {
+        border: none;
+        padding: 15px;
+        width: 20%;
+        background-color: #ae9cff;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.2s ease;
+        font-size: 14px;
+
+        &:hover {
+            opacity: 0.8;
+            transition: 0.2s ease;
+        }
+    }
+    main {
+        display: flex;
+        flex-direction: column;
+        gap: 50px;
+        background-color: white;
+        padding: 50px;
+        width: 35%;
+        border-radius: 10px;
+    }
+    .icon {
+        width: 25px;
+        cursor: pointer;
+
+        &:hover {
+            opacity: 0.8;
+        }
+    }
+    input {
+        border: none;
+        border-bottom: 2px solid #ae9cff;
+        outline: none;
+        width: 80%;
+        padding: 5px;
+        font-size: 16px;
+    }
+    .first {
+        display: flex;
+        gap: 10px;
+    }
+    .texts-icon {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .right, .left {
+        margin: 0;
+        color: #b3b6d4;
+    }
+    .txts {
+        display: flex;
+        gap: 10px;
+    }
+    .word {
+        margin: 0;
+    }
+    .main {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .example-text {
+        padding-left: 15px;
+        font-style: italic;
+        border-left: 4px solid #ae9cff;
+        color: #575a7b;
+    }
+    .translate-text {
+        color: #575a7b;
+    }
+</style>
+<body>
+    <main>
+        <div class="first">
+            <input type="text" placeholder="Type the word here...">
+            <button class="btn-search">Search</button>
+        </div>
+        <div class="main">
+        </div>
+    </main>
+    <script>
+        const url = 'https://api.dictionaryapi.dev/api/v2/entries/en/'
+        const main = document.querySelector('.main')
+        const btnSearch = document.querySelector('.btn-search')
+        
+        async function getTranslate() {
+            const userWord = document.querySelector('input').value
+            const data = await fetch(url + userWord)
+            const response = await data.json()
+            console.log(response)
+            main.innerHTML = `
+            <div class="texts-icon">
+                <audio class="sound"></audio>
+                <div class="texts">
+                    <h2 class="word">${response[0].word}</h2>
+                    <div class="txts">
+                        <p class="left">${response[0].meanings[0].partOfSpeech}</p>
+                        <p class="right">/${response[0].phonetic}/</p>
+                    </div>
+                </div>
+                <img src="image.png" class="icon">
+            </div>
+            <p class="translate-text">
+                ${response[0].meanings[0].definitions[0].definition}
+            </p>
+            <p class="example-text">${response[0].meanings[1].definitions[0].definition}</p>
+            `
+            function playSound() {
+                const sound = document.querySelector('.sound')
+                sound.src = response[0].phonetics[1].audio
+                sound.play()
+            }
+            document.querySelector('.icon').addEventListener('click', playSound)
+        }
+
+        btnSearch.addEventListener('click', getTranslate)
+    </script>
+</body>
+</html>
